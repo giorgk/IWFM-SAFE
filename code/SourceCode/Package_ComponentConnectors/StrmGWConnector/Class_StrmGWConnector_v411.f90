@@ -114,6 +114,16 @@ MODULE Class_StrmGWConnector_v411
       REAL(8)       :: Wper ! -<<-
       REAL(8)       :: Gamma ! -<<-
       REAL(8)       :: hicnip ! -<<-
+      REAL(8)       :: dbg_rHstage
+      REAL(8)       :: dbg_Daq
+      REAL(8)       :: dbg_nDp
+      REAL(8)       :: dbg_nWp
+      REAL(8)       :: dbg_G_flat
+      REAL(8)       :: dbg_G_iso
+      REAL(8)       :: dbg_Delta
+      REAL(8)       :: dbg_Gamma_Q
+      REAL(8)       :: dbg_rConductance_SAFE
+      REAL(8)       :: dbg_rStrmGWFlow_SAFE
       REAL(8)      :: Gsafe ! -<<-
       REAL(8)      :: TopRiverBed
       REAL(8)      :: LayerBottomElevation!This must be set to the bottom elevation that is used in the calculation of the Daq
@@ -281,6 +291,8 @@ CONTAINS
     CALL CleanSpecialCharacters(ALine)
     open(99, file = ALine, status = 'UNKNOWN')
     write(99,'(a)') '    IRV   Qsint_QL   Qsint_QR   Qsint_HL   Qsint_HR   GHead   SHead   Hincip   HeadQL   HeadQR   HeadL   HeadR'
+    open(97, file = 'safe_dbg.dat', status = 'UNKNOWN')
+    write(97,'(a)') 'indxStrm rStrmHead rGWHead rHstage Daq nDp nWp G_flat G_iso Delta Gamma_Q rConductance_SAFE rStrmGWFlow_SAFE'
     ! At the moment I'm closing the file at the main procedure (see iwfm_f2.f90)
 
     !CALL InFile%ReadData(iuseq4h,iStat)
@@ -1149,6 +1161,16 @@ CONTAINS
         !IF (Connector%iUseSafe .EQ. 1) THEN
             !IF (Connector%iLeftRight .EQ. 0) THEN
             rStrmGWFlow_SAFE = rConductance_SAFE  * rHeadDiff
+            Connector%SafeNode(indxStrm)%dbg_rHstage             = rHstage
+            Connector%SafeNode(indxStrm)%dbg_Daq                 = Daq
+            Connector%SafeNode(indxStrm)%dbg_nDp                 = nDp
+            Connector%SafeNode(indxStrm)%dbg_nWp                 = nWp
+            Connector%SafeNode(indxStrm)%dbg_G_flat              = G_flat
+            Connector%SafeNode(indxStrm)%dbg_G_iso               = G_iso
+            Connector%SafeNode(indxStrm)%dbg_Delta               = Delta
+            Connector%SafeNode(indxStrm)%dbg_Gamma_Q             = Gamma_Q
+            Connector%SafeNode(indxStrm)%dbg_rConductance_SAFE   = rConductance_SAFE
+            Connector%SafeNode(indxStrm)%dbg_rStrmGWFlow_SAFE    = rStrmGWFlow_SAFE
             !ELSE
             !    rStrmGWFlow_SAFE = Connector%L(indxStrm) * Connector%Kh(indxStrm) * Gamma_QL * rTimeFactor * (rStrmHeads(indxStrm) - MAX(h_L,Connector%rDisconnectElev(indxStrm))) + &
             !                       Connector%L(indxStrm) * Connector%Kh(indxStrm) * Gamma_QR * rTimeFactor * (rStrmHeads(indxStrm) - MAX(h_R,Connector%rDisconnectElev(indxStrm))) 
@@ -1493,6 +1515,13 @@ CONTAINS
         
         
         write(99,'(I7, F25.5, F25.5, F25.5, F25.5, F25.5, F25.5, F25.5, F25.5, F25.5, F25.5, F25.5)') indxStrm, Qsint_QL, Qsint_QR, Qsint_HL, Qsint_HR , rGWHead_OUT, rSHead_OUT, hicnip_OUT, hQL, hQR, hL, hR
+        write(97,'(I7, F25.5, F25.5, F25.5, F25.5, F25.5, F25.5, F25.5, F25.5, F25.5, F25.5, F25.5, F25.5)') &
+            indxStrm, Connector%SafeNode(indxStrm)%SHead, Connector%SafeNode(indxStrm)%GHead, &
+            Connector%SafeNode(indxStrm)%dbg_rHstage, Connector%SafeNode(indxStrm)%dbg_Daq, &
+            Connector%SafeNode(indxStrm)%dbg_nDp, Connector%SafeNode(indxStrm)%dbg_nWp, &
+            Connector%SafeNode(indxStrm)%dbg_G_flat, Connector%SafeNode(indxStrm)%dbg_G_iso, &
+            Connector%SafeNode(indxStrm)%dbg_Delta, Connector%SafeNode(indxStrm)%dbg_Gamma_Q, &
+            Connector%SafeNode(indxStrm)%dbg_rConductance_SAFE, Connector%SafeNode(indxStrm)%dbg_rStrmGWFlow_SAFE
 
         ! The following code calculates the symetric SW-GW interaction for comparison with the output data
         
@@ -1770,6 +1799,16 @@ CONTAINS
     SafeNode%Wper = 0
     SafeNode%Gamma = 0
     SafeNode%hicnip = 0
+    SafeNode%dbg_rHstage = 0
+    SafeNode%dbg_Daq = 0
+    SafeNode%dbg_nDp = 0
+    SafeNode%dbg_nWp = 0
+    SafeNode%dbg_G_flat = 0
+    SafeNode%dbg_G_iso = 0
+    SafeNode%dbg_Delta = 0
+    SafeNode%dbg_Gamma_Q = 0
+    SafeNode%dbg_rConductance_SAFE = 0
+    SafeNode%dbg_rStrmGWFlow_SAFE = 0
     SafeNode%Gsafe = 0
     SafeNode%Kh = 0
     SafeNode%Kv = 0

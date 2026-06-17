@@ -66,6 +66,7 @@ PROGRAM IWFM_F2
         CALL Model%Simulate(0,iStat)
         
         close(99) !This file opens in stream component 4.11 during compile conductance
+        close(97) !This file opens in stream component 4.11 during compile conductance
         !close(94)
         IF (iStat .EQ. -1) CALL LogLastMessage()
           
